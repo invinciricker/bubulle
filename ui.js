@@ -2,7 +2,7 @@
 {
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem('bubulle:' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('bubulle:' + k, JSON.stringify(v)); } catch {} } };
-const S = { d: null, open: null, check: false, tab: 'people', note: null, hope: {}, msg: {}, nudge: 0, cat: 'soon', person: null, draft: {}, why: {}, settling: null, roll: null, dlg: null, F: {}, busy: false, lang: mem.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en'), gate: null, offline: false };
+const S = { d: null, open: null, check: false, tab: 'people', note: null, hope: {}, msg: {}, nudge: 0, cat: 'soon', person: null, draft: {}, why: {}, settling: null, roll: null, dlg: null, F: {}, busy: false, lang: mem.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en'), gate: null, inst: null, offline: false };
 const OURS = ['love', 'money', 'wins', 'fails', 'gang'], WORLD = ['ai', 'space', 'science', 'planet', 'world', 'sport', 'screen', 'weird'], CATS = ['soon', 'mine', 'gang', ...WORLD], THEMES = ['us', 'love', 'brave', 'work', 'family', 'dreams', 'grow', 'every', 'silly'];
 const HUES = ['#FFCF33', '#FF8FA8', '#BCE63F', '#E8F6FA', '#B79CFF', '#FFA258', '#6FD9FF', '#F5A8E4', '#7FE9B4', '#FF9F8F', '#E3D28E', '#A6B9FF'];
 
@@ -235,7 +235,6 @@ const langs = (F) => `<div class="tags">${[['en', 'English'], ['fr', 'Français'
 const young = (id) => P(me()).nolove || (id && P(id).nolove);
 const modes = (m) => `<div class="tags">${[['friend', 'm_friend'], ['me', 'me'], ['us', 'us_'], ['world', 'worldw']].map(([k, w]) => `<button data-a="mode" data-v="${k}" class="${m === k ? 'on' : ''}">${t(w)}</button>`).join('')}</div>`;
 const DLG = {
-  install: () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; return top('st3') + `<p>${t('insb')}</p><ul class="idea">${(ios ? ['ins1', 'ins2', 'ins3'] : ['insa1', 'insa2']).map((k, i) => `<li>${`<span class="ic" style="--c:#FF6A1F;font-weight:700">${i + 1}</span>`}<span>${t(k)}</span></li>`).join('')}</ul>${ios ? `<p class="s">${t('insagain')}</p>` : ''}<button class="b go" data-a="installed">${t('insdone')}</button>`; },
   note(F) {
     const l = S.d.players.filter((p) => p.kind === 'human' && p.id !== me()).sort((a, b) => b.joined - a.joined), p = F.about ? P(F.about) : null, who = p ? pname(p) : '', pool = SPARKS.map((x, i) => [i, x]).filter(([, x]) => x[0] === F.cat);
     let h = (F.fixed ? top('saysmth', { who }) : top('saynew')) + (F.fixed ? '' : modes('friend')) + (F.fixed ? '' : `<div class="f"><span>${t('towho')}</span><div class="pick">${l.map((x) => `<button data-a="nto" data-v="${x.id}" class="${F.about === x.id ? 'on' : F.about ? 'dim' : ''}">${av(x)}${esc(pname(x))}</button>`).join('')}</div></div>`);
@@ -287,24 +286,41 @@ function gate() {
   if (G.demo) return wrap('', `<div class="wart">${big()}</div><div class="wcard"><h1>${t('g_end', { who: i.name })}</h1><button class="b go wide" data-a="enddemo">${t('backapp')}</button></div>`);
   if (G.step === 'soon') return wrap('', `<div class="wart"><div style="width:min(60vw,240px)">${FISH}</div></div><div class="wcard"><h1>Bubulle</h1><p class="lead">${t('soonb')}</p></div>`);
   const join = G.step === 'join';
-  return wrap(`<div class="wart">${join ? big() : `<div style="width:min(60vw,240px)">${FISH}</div>`}</div>`, `<form class="wcard" data-form="${join ? 'join' : 'login'}"><h1>${join ? (i.again ? t('hi', { who: i.name }) : t('saveit')) : 'Bubulle'}</h1><p class="lead">${join ? (i.again ? t('again') : t('saveitb')) : t('loginb')}</p>${join ? `<p>${t('user')}: <b>${esc(i.again ? i.handle : (G.handle || '').toLowerCase())}</b></p><input type="text" autocomplete="username" value="${esc(i.again ? i.handle : (G.handle || '').toLowerCase())}" hidden readonly>` : f('handle', 'user', 'text', 'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required maxlength="20"')}${f('password', 'pass', 'password', `autocomplete="${join ? 'new' : 'current'}-password" required`)}${G.msg ? `<p class="warn">${t(G.msg)}</p>` : ''}<button class="b go wide">${t(join ? 'join' : 'login')}</button>${join ? `<p class="s">${t('privacyb')}</p>` : `<p class="s">${t('forgot')} ${t('noinvite')}</p>`}</form>`);
+  return wrap(`<div class="wart">${join ? big() : `<div style="width:min(60vw,240px)">${FISH}</div>`}</div>`, `<form class="wcard" data-form="${join ? 'join' : 'login'}"><h1>${join ? (i.again ? t('hi', { who: i.name }) : t('saveit')) : 'Bubulle'}</h1><p class="lead">${join ? (i.again ? t('again') : t('saveitb')) : t('loginb')}</p>${join ? `<p>${t('user')}: <b>${esc(i.again ? i.handle : (G.handle || '').toLowerCase())}</b></p><input type="text" autocomplete="username" value="${esc(i.again ? i.handle : (G.handle || '').toLowerCase())}" hidden readonly>` : f('handle', 'user', 'text', 'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required maxlength="20"')}${f('password', 'pass', 'password', `autocomplete="${join ? 'new' : 'current'}-password" required`)}${G.msg ? `<p class="warn">${t(G.msg)}</p>` : ''}<button class="b go wide">${t(join ? 'join' : 'login')}</button>${join ? `<p class="s">${t('privacyb')}</p>` : `<p class="s">${t('forgot')}</p><details><summary>${t('pastet')}</summary>${f('paste', 'pasteb', 'text', 'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"')}</details>`}</form>`);
+}
+
+// ------------------------------------------------------------------ on the home screen first
+// An iPhone keeps an installed app's storage apart from Safari's, so people install before they join: the icon keeps
+// the address it was made from, invitation included (that is why index.html gives iPhones no manifest). Android
+// shares the storage, so there the invitation is kept in it ("code") and found again when the app opens.
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, PHONE = IOS || /Android/.test(UA);
+const INAPP = /FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|Line\/|MessengerLite|; wv\)/.test(UA) || IOS && !/Safari\//.test(UA);
+const GLYPH = { share: '<path d="M12 15V4M8.200 7.500L12 3.700l3.800 3.800M8 10.500H6v9.500h12v-9.500h-2"/>', add: '<path d="M5 5h14v14H5zM12 8.500v7M8.500 12h7"/>', ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', dots: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.200"/>', out: '<path d="M13 5h6v6M19 5l-8 8M10 6H5v13h13v-5"/>' };
+function install() {
+  const i = S.gate?.info || {}, name = i.name && i.name !== '?' ? i.name : S.d ? P(me()).name : '', done = S.inst === 'done', step = (g, k) => `<li><span class="ic" style="--c:#FF6A1F">${sv(GLYPH[g])}</span><span>${t(k)}</span></li>`;
+  const steps = INAPP ? [['out', IOS ? 'inw_i' : 'inw_a']] : IOS ? [['share', /CriOS|FxiOS|EdgiOS/.test(UA) ? 'ins1c' : 'ins1'], ['add', 'ins2'], ['ok', 'ins3']] : [['dots', 'insa1'], ['add', 'insa2']];
+  const how = done ? `<p class="lead">${t('insdoneb')}${i.by ? ' ' + t('insdonei') : ''}</p>` : S.ask ? `<button class="b go wide" data-a="install1">${t('insbtn')}</button><p class="s mid">${t('insb')}</p>` : !PHONE ? `<p class="lead">${t('inspc')}</p>` : `<ol class="idea">${steps.map((x) => step(...x)).join('')}</ol>${INAPP ? `<button class="b go wide" data-a="copyhere">${t('inscopy')}</button>` : `<p class="s">${t(S.d ? 'insagain' : 'insopen')}${i.by ? ' ' + t('insdonei') : ''}</p>`}`;
+  return `<div class="page wel" data-key="inst-${S.inst}"><div class="wtop"><span></span><span></span><button class="rd lg" data-a="glang" data-v="${fr() ? 'en' : 'fr'}" aria-label="${fr() ? 'English' : 'Français'}">${fr() ? 'EN' : 'FR'}</button></div>
+  <div class="whi"><h1 class="h1s">${done ? t('insdonet') : name ? t('insh', { who: name }) : t('insh0')}</h1>${done ? '' : `<p>${i.note ? t('inswhyn', { by: i.by }) : i.by ? t('inswhy1', { by: i.by }) : t('inswhy')}</p>`}</div>
+  <div class="wart"><div class="home" aria-hidden="true">${Array.from({ length: how.includes('<ol') ? 4 : 8 }, (_, k, n = how.includes('<ol') ? 1 : 5) => k === n ? '<span class="us"><img src="icon-192.png" alt="" width="192" height="192"><small>Bubulle</small></span>' : '<span></span>').join('')}</div></div>
+  <div class="wcard">${how}<button class="${PHONE || S.ask ? 'link' : 'b go wide'}" data-a="nohome">${t(PHONE || S.ask ? 'insskip' : 'insgo')}</button></div></div>`;
 }
 
 // ------------------------------------------------------------------ painting
 const seenY = {}, root = document.documentElement;
 function draw() {
-  root.lang = S.lang; const inner = S.d && !S.gate && S.tab === 'people' && (S.note && Q(S.note) || S.check || S.person), was = $('.page')?.dataset.key;
-  root.dataset.tab = S.gate || !S.d ? 'people' : inner ? 'in' : S.tab; root.toggleAttribute('data-gate', !!S.gate); root.toggleAttribute('data-still', !!S.d && !S.gate && (S.tab !== 'people' || !!inner)); $('meta[name=theme-color]').content = { play: '#3A3FC4', reso: '#056B54', bank: '#A8480A', in: '#0A6C8A' }[root.dataset.tab] || SEA.top();
+  root.lang = S.lang; const inner = S.d && !S.gate && !S.inst && S.tab === 'people' && (S.note && Q(S.note) || S.check || S.person), was = $('.page')?.dataset.key;
+  root.dataset.tab = S.inst || S.gate || !S.d ? 'people' : inner ? 'in' : S.tab; root.toggleAttribute('data-gate', !!(S.gate || S.inst)); root.toggleAttribute('data-still', !!S.d && !S.gate && !S.inst && (S.tab !== 'people' || !!inner)); $('meta[name=theme-color]').content = { play: '#3A3FC4', reso: '#056B54', bank: '#A8480A', in: '#0A6C8A' }[root.dataset.tab] || SEA.top();
   paintBar(); if (was) seenY[was] = $('.page').scrollTop;
-  if (!S.d && !S.gate) { app.innerHTML = `<div class="page wel"><div class="wart"><div style="width:min(50vw,200px)">${FISH}</div></div>${S.offline ? `<div class="wcard"><p>${t('offline')}</p></div>` : ''}</div>`; return; }
+  if (!S.d && !S.gate && !S.inst) { app.innerHTML = `<div class="page wel"><div class="wart"><div style="width:min(50vw,200px)">${FISH}</div></div>${S.offline ? `<div class="wcard"><p>${t('offline')}</p></div>` : ''}</div>`; return; }
   const keepY = {}; for (const p of document.querySelectorAll('.panel')) keepY[p.dataset.c] = p.scrollTop;
-  const chips = $('.chips')?.scrollLeft || 0; app.innerHTML = S.gate ? gate() : V[S.tab]();
+  const chips = $('.chips')?.scrollLeft || 0; app.innerHTML = S.inst ? install() : S.gate ? gate() : V[S.tab]();
   const pg = $('.page'), k = pg.dataset.key; if (k === was) pg.scrollTop = seenY[k] || 0; else if (was && !calm()) { const w = $('.wcard,.sheet,.whi', pg); w?.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
   const pager = $('.pager'); if (pager) { pager.scrollLeft = CATS.indexOf(S.cat) * pager.clientWidth; for (const p of pager.children) p.scrollTop = keepY[p.dataset.c] || 0; $('.chips').scrollLeft = chips; showChip(false); }
 }
 // The bar stays in place from one screen to the next, so that its lens can slide.
 function paintBar() {
-  const bar = $('#bar'), T = ['people', 'play', null, 'reso', 'bank']; bar.hidden = !S.d || !!S.gate; if (bar.hidden) return;
+  const bar = $('#bar'), T = ['people', 'play', null, 'reso', 'bank']; bar.hidden = !S.d || !!S.gate || !!S.inst; if (bar.hidden) return;
   if (bar.dataset.l !== S.lang) { bar.dataset.l = S.lang; bar.innerHTML = `<span class="lens"></span>${T.map((k) => k ? `<button data-a="tab" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t(k + '_')}</button>` : `<button class="plus" data-a="new" aria-label="${t('add')}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.add}</svg></button>`).join('')}`; }
   $('.lens', bar).style.transform = `translateX(${T.indexOf(S.tab) * 100}%)`;
   for (const b of bar.querySelectorAll('[data-t]')) { b.dataset.t === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); $('.dot', b)?.remove(); if (b.dataset.t === 'people' && qs().some(isNew)) b.insertAdjacentHTML('beforeend', '<i class="dot"></i>'); }
@@ -338,7 +354,8 @@ const A = {
   mode: (e) => e.v === 'friend' ? openDlg('note', sayF()) : openDlg('question', newF(e.v === 'me' ? {} : { about: null, world: e.v === 'world', cat: e.v === 'world' ? 'ai' : 'gang', audience: 'all' })), newq: () => openDlg('question', newF()),
   nto: (e) => { S.F.about = e.v; drawDlg(); }, ncat: (e) => { S.F.cat = e.v; drawDlg(); }, npick: () => { S.F.pick = 1; drawDlg(); }, nspark: (e) => { Object.assign(S.F, { idea: +e.v, pick: 0, q: nb(SPARKS[e.v][fr() ? 2 : 1]) }); drawDlg(); $('#dlg').scrollTop = 0; }, nseal: (e) => { S.F.seal = e.v ? '2027-12-31' : null; drawDlg(); },
   hope: (e) => { S.hope[e.h] = e.v === 'null' ? null : +e.v; S.dlg ? drawDlg() : draw(); },
-  nosteps: () => { mem.set('nosteps', true); draw(); }, install: () => S.ask ? (S.ask.prompt(), S.ask.userChoice.then((c) => { S.ask = null; if (c.outcome === 'accepted') mem.set('home', true); draw(); })) : openDlg('install', {}), installed: () => { mem.set('home', true); closeDlg(); draw(); },
+  nosteps: () => { mem.set('nosteps', true); draw(); }, install: () => { S.inst = 'ask'; draw(); }, install1: async () => { const p = S.ask; S.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') { mem.set('home', true); S.inst = 'done'; } draw(); }, nohome: () => { mem.set('nohome', true); S.inst = null; draw(); },
+  copyhere: () => navigator.clipboard.writeText(location.href).then(() => toast(t('copied2')), () => toast(t('e_other'))),
   savehello: (e) => act('save_me', { p: { id: e.p, hello: S.hello?.[e.p] ?? P(e.p).hello ?? '' } }, () => toast(t('savedh'))),
   sendnote: () => { const F = S.F, i = F.idea, same = i != null && F.q === nb(SPARKS[i][fr() ? 2 : 1]); if (!(F.q || '').trim()) { toast(t('pickspark')); return; } if (S.draft.new == null) { toast(t('drag')); $('.dlg .tank').scrollIntoView({ block: 'center' }); return; }
     fizz(); const p = { about: F.about, cat: F.cat, seal: F.seal, audience: F.seal ? 'two' : F.audience, people: F.audience === 'some' && !F.seal ? F.people : [], pct: S.draft.new, hope: S.hope.new ?? null, why: (S.why.new || '').trim() || null, ...(same ? { q_en: SPARKS[i][1], q_fr: SPARKS[i][2] } : { [fr() ? 'q_fr' : 'q_en']: F.q.trim() }) }, who = pname(P(F.about));
@@ -386,16 +403,17 @@ const A = {
   glang: (e) => { S.lang = e.v; mem.set('lang', e.v); draw(); }
 };
 document.addEventListener('click', (ev) => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) f(el.dataset, el); });
-document.addEventListener('input', (ev) => { const e = ev.target, d = e.dataset; if (d.f) { S.F[d.f] = e.value; if (d.f === 'target') $('#tv').textContent = t('targetv', { n: e.value }); } else if (d.msg) S.msg[d.msg] = e.value; else if (d.why) S.why[d.why] = e.value; else if (d.hello) (S.hello ||= {})[d.hello] = e.value; else if (d.g) { S.gate[d.g] = e.value; if (d.g === 'name') { $('.wart .av.l').innerHTML = ini(e.value.trim() || '?'); if (!S.gate.own) $('#g-handle').value = S.gate.handle = slug(e.value); } if (d.g === 'handle') S.gate.own = 1; } });
+document.addEventListener('input', (ev) => { const e = ev.target, d = e.dataset; if (d.f) { S.F[d.f] = e.value; if (d.f === 'target') $('#tv').textContent = t('targetv', { n: e.value }); } else if (d.msg) S.msg[d.msg] = e.value; else if (d.why) S.why[d.why] = e.value; else if (d.hello) (S.hello ||= {})[d.hello] = e.value; else if (d.g) { S.gate[d.g] = e.value; if (d.g === 'name') { $('.wart .av.l').innerHTML = ini(e.value.trim() || '?'); if (!S.gate.own) $('#g-handle').value = S.gate.handle = slug(e.value); } if (d.g === 'handle') S.gate.own = 1; if (d.g === 'paste') { const c = e.value.match(/#join-([a-z0-9]+)/)?.[1]; if (c) location.hash = 'join-' + c; } } });
 const slug = (x) => x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20);
-addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); S.ask = ev; });
+addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); S.ask = ev; if (S.inst) draw(); });
+addEventListener('appinstalled', () => { mem.set('home', true); if (S.inst) { S.inst = 'done'; draw(); } });
 document.addEventListener('change', (ev) => { const e = ev.target, k = e.dataset.tick; if (e.dataset.gc) S.gate[e.dataset.gc] = e.checked; else if (k) { S.F.people = e.checked ? [...S.F.people, k] : S.F.people.filter((x) => x !== k); S.dlg ? drawDlg() : draw(); } else if (e.id === 'f-rel') drawDlg(); else if (e.id === 'on') S.settling.d = e.value; });
 document.addEventListener('submit', async (ev) => {
   ev.preventDefault(); if (ev.target.dataset.form === 'reply') { const q = ev.target.dataset.q, text = (S.msg[q] || '').trim(); if (text) act('reply', { q, text }, () => { delete S.msg[q]; }); return; }
   const G = S.gate; if (ev.target.dataset.form === 'you') { G.name = (G.name || '').trim(); G.handle = (G.handle || '').trim().toLowerCase(); A.g({ v: PAGES(G.info)[2] }); return; } if (S.busy) return; S.busy = true; G.msg = null;
   try {
     if (ev.target.dataset.form === 'login') await STORE.login(G.handle || '', G.password || '');
-    else { if ((G.password || '').length < 8) throw Object.assign(new Error('weak'), { code: 'weak' }); const h = G.info.again ? G.info.handle : (G.handle || '').trim().toLowerCase(); await STORE.join({ code: G.code, handle: h, password: G.password, name: G.name || (G.info.name === '?' ? '' : G.info.name), lang: S.lang, rel: G.rel || null, young: !!G.young, hue: G.hue ?? null }); history.replaceState(null, '', location.pathname);
+    else { if ((G.password || '').length < 8) throw Object.assign(new Error('weak'), { code: 'weak' }); const h = G.info.again ? G.info.handle : (G.handle || '').trim().toLowerCase(); await STORE.join({ code: G.code, handle: h, password: G.password, name: G.name || (G.info.name === '?' ? '' : G.info.name), lang: S.lang, rel: G.rel || null, young: !!G.young, hue: G.hue ?? null }); mem.set('came', G.code); mem.set('code', null); history.replaceState(null, '', location.pathname);
       const n = G.info.note; if (n && S.draft[n.id] != null) await STORE.call('note_number', { q: n.id, pct: S.draft[n.id], why: null, hope: null }).catch(() => {});
       const to = n ? n.by_id : G.info.by_id; if (to && G.pick != null && S.draft.back != null) await STORE.call('send_note', { p: { about: to, cat: SPARKS[G.pick][0], q_en: SPARKS[G.pick][1], q_fr: SPARKS[G.pick][2], pct: S.draft.back, why: S.why.back || null, hope: null, audience: 'two' } }).catch(() => {}); }
     S.gate = null; S.draft = {}; await refresh(true);
@@ -416,9 +434,11 @@ addEventListener('hashchange', () => { if (/^#(join|note)-/.test(location.hash))
 async function start(back) {
   if (back?.tab) Object.assign(S, back);
   if (!window.STORE) { S.gate = { step: 'soon' }; draw(); return; }
-  const code = location.hash.match(/^#join-([a-z0-9]+)$/)?.[1], tab = { '#bets': 'play', '#people': 'people', '#resolutions': 'reso', '#bank': 'bank' }[location.hash]; if (tab && !back?.tab) S.tab = tab;
-  draw();
-  if (code && STORE.info) { try { const info = await STORE.info(code); if (info?.open && STORE.signedIn()) history.replaceState(null, '', location.pathname); else if (info) { if (!mem.get('lang')) S.lang = info.lang; S.gate = { step: info.again ? 'join' : 'hello', sp: someSparks(hash(info.name + info.by), info.young), young: info.young, code, info, hue: info.hue ?? hash(code) % 12, name: info.name === '?' ? '' : info.name, handle: info.handle || (info.name === '?' ? '' : slug(info.name)) }; } else if (!STORE.signedIn()) S.gate = { step: 'login', msg: 'e_used' }; } catch (e) { S.gate = { step: 'login', msg: 'offline' }; } if (S.gate) { draw(); return; } }
+  const given = location.hash.match(/^#join-([a-z0-9]+)$/)?.[1], tab = { '#bets': 'play', '#people': 'people', '#resolutions': 'reso', '#bank': 'bank' }[location.hash]; if (tab && !back?.tab) S.tab = tab;
+  const code = !given && alone() && !STORE.signedIn() ? mem.get('code') : given === mem.get('came') ? null : given;
+  if (!alone() && !mem.get('nohome')) S.inst = mem.get('home') ? 'done' : 'ask';
+  if (!S.inst || !code) draw();
+  if (code && STORE.info) { try { const info = await STORE.info(code); if (info?.open && STORE.signedIn()) history.replaceState(null, '', location.pathname); else if (info) { if (!alone()) mem.set('code', code); if (!mem.get('lang')) S.lang = info.lang; S.gate = { step: info.again ? 'join' : 'hello', sp: someSparks(hash(info.name + info.by), info.young), young: info.young, code, info, hue: info.hue ?? hash(code) % 12, name: info.name === '?' ? '' : info.name, handle: info.handle || (info.name === '?' ? '' : slug(info.name)) }; } else if (!STORE.signedIn()) S.gate = { step: 'login', msg: 'e_used' }; else mem.set('code', null); } catch (e) { if (!STORE.signedIn()) S.gate = { step: 'login', msg: 'offline' }; } if (S.gate) { draw(); return; } }
   if (!STORE.signedIn()) { S.gate = { step: 'login' }; draw(); return; }
   const wanted = location.hash.match(/^#note-([a-z0-9]+)$/)?.[1];
   const load = () => refresh(true).catch((e) => { if (e.code === 'signed_out' || e.code === 'not_player') { S.gate = { step: 'login' }; draw(); } else { S.offline = true; draw(); setTimeout(load, 5000); } }); await load(); if (wanted && Q(wanted)) A.note({ q: wanted });
